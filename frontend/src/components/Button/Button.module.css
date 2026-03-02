@@ -1,0 +1,96 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-xs) var(--spacing-md);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.5;
+  border-radius: var(--radius-md);
+  transition: all var(--transition-base);
+  cursor: pointer;
+  border: 2px solid transparent;
+  min-height: 44px;
+  gap: var(--spacing-xs);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--blue-base);
+  outline-offset: 2px;
+}
+
+/* Primary variant */
+.primary {
+  background-color: var(--blue-base);
+  color: var(--white);
+}
+
+.primary:hover:not(:disabled) {
+  background-color: var(--blue-dark);
+}
+
+.primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Secondary variant */
+.secondary {
+  background-color: transparent;
+  color: var(--blue-base);
+  border-color: var(--blue-base);
+}
+
+.secondary:hover:not(:disabled) {
+  background-color: var(--blue-base);
+  color: var(--white);
+}
+
+.secondary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Ghost variant */
+.ghost {
+  background-color: var(--gray-200);
+  color: var(--gray-400);
+  border-color: transparent;
+}
+
+.ghost:hover:not(:disabled) {
+  background-color: var(--gray-300);
+}
+
+.ghost:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Loading state */
+.loading {
+  position: relative;
+  cursor: wait;
+}
+
+.spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: var(--radius-full);
+  animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .button {
+    width: 100%;
+  }
+}

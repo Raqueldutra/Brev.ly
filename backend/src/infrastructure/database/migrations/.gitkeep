@@ -1,0 +1,3 @@
+# Migrations geradas automaticamente pelo Drizzle Kit
+# Execute: npm run db:generate para gerar as migrations
+# Execute: npm run db:migrate para aplicar as migrations

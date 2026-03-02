@@ -1,0 +1,68 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: brevly-postgres
+    environment:
+      POSTGRES_DB: brevly
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - brevly-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: brevly-backend
+    ports:
+      - '3000:3000'
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/brevly
+      LOG_LEVEL: info
+      FRONTEND_URL: http://localhost:5173
+      CLOUDFLARE_ACCOUNT_ID: ${CLOUDFLARE_ACCOUNT_ID:-}
+      CLOUDFLARE_ACCESS_KEY_ID: ${CLOUDFLARE_ACCESS_KEY_ID:-}
+      CLOUDFLARE_SECRET_ACCESS_KEY: ${CLOUDFLARE_SECRET_ACCESS_KEY:-}
+      CLOUDFLARE_BUCKET: ${CLOUDFLARE_BUCKET:-}
+      CLOUDFLARE_PUBLIC_URL: ${CLOUDFLARE_PUBLIC_URL:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - brevly-network
+    command: sh -c "npm run db:migrate && npm start"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_BACKEND_URL: http://localhost:3000
+        VITE_FRONTEND_URL: http://localhost:5173
+    container_name: brevly-frontend
+    ports:
+      - '5173:80'
+    depends_on:
+      - backend
+    networks:
+      - brevly-network
+
+networks:
+  brevly-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+    driver: local
